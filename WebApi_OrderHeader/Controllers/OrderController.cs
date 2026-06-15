@@ -93,44 +93,6 @@ namespace YourProjectName.Controllers
             }
         }
 
-        // PUT: api/Order/{id}
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutOrder(int id, [FromBody] UpdateOrderDto updateOrderDto)
-        {
-            try
-            {
-                if (updateOrderDto == null)
-                {
-                    return BadRequest(new { success = false, message = "اطلاعات سفارش ارسال نشده است." });
-                }
-
-                if (!ModelState.IsValid)
-                {
-                    var errors = ModelState.Values
-                        .SelectMany(v => v.Errors)
-                        .Select(e => e.ErrorMessage)
-                        .ToList();
-
-                    return BadRequest(new { success = false, message = "اطلاعات نامعتبر", errors = errors });
-                }
-
-                var updatedOrder = await _orderService.PutOrderAsync(id, updateOrderDto);
-
-                if (updatedOrder == null)
-                {
-                    return NotFound(new { success = false, message = $"سفارش با شناسه {id} یافت نشد." });
-                }
-
-                return Ok(new { success = true, message = "سفارش با موفقیت بروزرسانی شد", data = updatedOrder });
-
-
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { success = false, message = "خطا در به روز رسانی سفارش", error = ex.Message });
-            }
-        }
-
         // PUT: api/Order
         [HttpPut]
         public async Task<IActionResult> PutOrder(UpdateOrderDto updateOrderDto)
@@ -169,6 +131,67 @@ namespace YourProjectName.Controllers
             }
         }
 
+        // PUT: api/Order/{id}
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutOrder(int id, [FromBody] UpdateOrderDto updateOrderDto)
+        {
+            try
+            {
+                if (updateOrderDto == null)
+                {
+                    return BadRequest(new { success = false, message = "اطلاعات سفارش ارسال نشده است." });
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+
+                    return BadRequest(new { success = false, message = "اطلاعات نامعتبر", errors = errors });
+                }
+
+                var updatedOrder = await _orderService.PutOrderAsync(id, updateOrderDto);
+
+                if (updatedOrder == null)
+                {
+                    return NotFound(new { success = false, message = $"سفارش با شناسه {id} یافت نشد." });
+                }
+
+                return Ok(new { success = true, message = "سفارش با موفقیت بروزرسانی شد", data = updatedOrder });
+
+
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "خطا در به روز رسانی سفارش", error = ex.Message });
+            }
+        }
+
+        // DELETE: api/Orders
+
+        [HttpDelete]
+        public async Task<IActionResult> DeleteOrder(DeleteOrderDto deleteOrderDto)
+        {
+            try
+            {
+                var deleted = await _orderService.DeleteOrderAsync(deleteOrderDto);
+
+                if (!deleted)
+                {
+                    return NotFound(new { success = false, message = $"سفارش با شناسه {deleteOrderDto.Id} یافت نشد." });
+                }
+
+                return Ok(new { success = true, message = "سفارش با موفقیت حذف شد" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "خطا در حذف سفارش", error = ex.Message });
+            }
+
+        }
+
         // DELETE: api/Orders/{id}
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteOrder(int id)
@@ -192,27 +215,6 @@ namespace YourProjectName.Controllers
 
         }
 
-        // DELETE: api/Orders
-        
-        [HttpDelete]
-        public async Task<IActionResult> DeleteOrder(DeleteOrderDto deleteOrderDto)
-        {
-            try
-            {
-                var deleted = await _orderService.DeleteOrderAsync(deleteOrderDto);
-
-                if (!deleted)
-                {
-                    return NotFound(new { success = false, message = $"سفارش با شناسه {deleteOrderDto.Id} یافت نشد." });
-                }
-
-                return Ok(new { success = true, message = "سفارش با موفقیت حذف شد" });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { success = false, message = "خطا در حذف سفارش", error = ex.Message });
-            }
-
-        }
+       
     }
 }

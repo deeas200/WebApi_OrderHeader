@@ -41,31 +41,9 @@ namespace WebApi_OrderHeader.Models.Services.Repositories
                 return order;
             }
 
-        
+
 
         // PUT: ویرایش کامل سفارش
-        public async Task<Order?> PutAsync(int id, Order order)
-            {
-                var existingOrder = await GetByIdAsync(id);
-                if (existingOrder == null)
-                    return null;
-
-                // بروزرسانی فیلدها
-                existingOrder.OrderDate = order.OrderDate;
-                existingOrder.CustomerName = order.CustomerName;
-                //existingOrder.TotalAmount = order.TotalAmount;
-
-                // بروزرسانی آیتم‌های سفارش (اختیاری: حذف و اضافه مجدد)
-                if (order.OrderItems != null && order.OrderItems.Any())
-                {
-                    _context.OrderItem.RemoveRange(existingOrder.OrderItems);
-                    existingOrder.OrderItems = order.OrderItems;
-                }
-
-                await _context.SaveChangesAsync();
-                return existingOrder;
-            }
-
         public async Task<Order?> PutAsync(Order order)
         {
             var existingOrder = await _context.Order
@@ -119,9 +97,42 @@ namespace WebApi_OrderHeader.Models.Services.Repositories
 
             return existingOrder;
         }
+        public async Task<Order?> PutAsync(int id, Order order)
+            {
+                var existingOrder = await GetByIdAsync(id);
+                if (existingOrder == null)
+                    return null;
+
+                // بروزرسانی فیلدها
+                existingOrder.OrderDate = order.OrderDate;
+                existingOrder.CustomerName = order.CustomerName;
+                //existingOrder.TotalAmount = order.TotalAmount;
+
+                // بروزرسانی آیتم‌های سفارش (اختیاری: حذف و اضافه مجدد)
+                if (order.OrderItems != null && order.OrderItems.Any())
+                {
+                    _context.OrderItem.RemoveRange(existingOrder.OrderItems);
+                    existingOrder.OrderItems = order.OrderItems;
+                }
+
+                await _context.SaveChangesAsync();
+                return existingOrder;
+            }
+
         
 
+
         // DELETE: حذف سفارش
+        public async Task<bool> DeleteAsync(Order order)
+        {
+            var order_old = await GetByIdAsync(order.Id);
+            if (order_old == null)
+                return false;
+
+            _context.Order.Remove(order);
+            await _context.SaveChangesAsync();
+            return true;
+        }
         public async Task<bool> DeleteAsync(int id)
             {
                 var order = await GetByIdAsync(id);
@@ -133,16 +144,7 @@ namespace WebApi_OrderHeader.Models.Services.Repositories
                 return true;
             }
 
-        public async Task<bool> DeleteAsync(Order order)
-        {
-            var order_old = await GetByIdAsync(order.Id);
-            if (order_old == null)
-                return false;
-
-            _context.Order.Remove(order);
-            await _context.SaveChangesAsync();
-            return true;
-        }
+       
         // ذخیره تغییرات (در صورت نیاز در متدهای دیگر)
         public async Task<int> SaveChangesAsync()
             {
