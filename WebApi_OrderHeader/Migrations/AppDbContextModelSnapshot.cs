@@ -43,13 +43,9 @@ namespace WebApi_OrderHeader.Migrations
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("TotalAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
                     b.HasKey("Id");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Order");
                 });
 
             modelBuilder.Entity("WebApi_OrderHeader.Models.DomainModels.OrderAggregates.OrderItem", b =>
@@ -83,7 +79,7 @@ namespace WebApi_OrderHeader.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItem");
                 });
 
             modelBuilder.Entity("WebApi_OrderHeader.Models.DomainModels.OrderAggregates.OrderItem", b =>

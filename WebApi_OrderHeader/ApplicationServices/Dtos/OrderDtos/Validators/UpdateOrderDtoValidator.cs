@@ -13,10 +13,10 @@ namespace WebApi_OrderHeader.ApplicationServices.Dtos.OrderDtos.Validators
                     .NotEmpty().WithMessage("تاریخ سفارش الزامی است")
                     .LessThanOrEqualTo(DateTime.Now).WithMessage("تاریخ سفارش نمی‌تواند در آینده باشد");
 
-                RuleFor(x => x.OrderItems)
+                RuleFor(x => x.OrderItem)
                     .NotEmpty().WithMessage("حداقل یک آیتم برای سفارش الزامی است");
 
-                RuleForEach(x => x.OrderItems)
+                RuleForEach(x => x.OrderItem)
                     .SetValidator(new UpdateOrderItemDtoValidator());
             }
         }

@@ -11,8 +11,8 @@ namespace WebApi_OrderHeader.Models.DBContext
             {
             }
 
-            public DbSet<Order> Orders { get; set; }
-            public DbSet<OrderItem> OrderItems { get; set; }
+            public DbSet<Order> Order { get; set; }
+            public DbSet<OrderItem> OrderItem { get; set; }
 
             protected override void OnModelCreating(ModelBuilder modelBuilder)
             {
@@ -24,7 +24,7 @@ namespace WebApi_OrderHeader.Models.DBContext
                     entity.HasKey(e => e.Id);
                     entity.Property(e => e.GuidKey).HasDefaultValueSql("NEWID()");
                     entity.Property(e => e.CustomerName).IsRequired().HasMaxLength(200);
-                    entity.Property(e => e.TotalAmount).HasPrecision(18, 2);
+                    //entity.Property(e => e.TotalAmount).HasPrecision(18, 2);
                 });
 
                 // تنظیمات جدول OrderItem

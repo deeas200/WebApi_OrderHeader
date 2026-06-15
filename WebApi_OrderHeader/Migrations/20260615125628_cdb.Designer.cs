@@ -12,7 +12,7 @@ using WebApi_OrderHeader.Models.DBContext;
 namespace WebApi_OrderHeader.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260610181349_cdb")]
+    [Migration("20260615125628_cdb")]
     partial class cdb
     {
         /// <inheritdoc />
@@ -46,13 +46,9 @@ namespace WebApi_OrderHeader.Migrations
                     b.Property<DateTime>("OrderDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("TotalAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
                     b.HasKey("Id");
 
-                    b.ToTable("Orders");
+                    b.ToTable("Order");
                 });
 
             modelBuilder.Entity("WebApi_OrderHeader.Models.DomainModels.OrderAggregates.OrderItem", b =>
@@ -86,7 +82,7 @@ namespace WebApi_OrderHeader.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("OrderItems");
+                    b.ToTable("OrderItem");
                 });
 
             modelBuilder.Entity("WebApi_OrderHeader.Models.DomainModels.OrderAggregates.OrderItem", b =>

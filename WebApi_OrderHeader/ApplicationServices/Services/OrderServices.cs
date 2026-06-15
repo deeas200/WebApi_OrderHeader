@@ -1,4 +1,5 @@
-﻿using WebApi_OrderHeader.ApplicationServices.Dtos.OrderDtos;
+﻿using Microsoft.EntityFrameworkCore;
+using WebApi_OrderHeader.ApplicationServices.Dtos.OrderDtos;
 using WebApi_OrderHeader.ApplicationServices.Services.Contract;
 using WebApi_OrderHeader.Models.DomainModels.OrderAggregates;
 using WebApi_OrderHeader.Models.Services.Contracts;
@@ -19,7 +20,7 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
             }
 
             // GET: دریافت همه سفارش‌ها
-            public async Task<IEnumerable<OrderDto>> GetAllOrdersAsync()
+            public async Task<IEnumerable<OrderDto>> GetAllOrderAsync()
             {
                 var orders = await _orderRepository.GetAllAsync();
                 return orders.Select(o => MapToOrderDto(o));
@@ -40,7 +41,7 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
                     GuidKey = Guid.NewGuid(),
                     OrderDate = createOrderDto.OrderDate,
                     CustomerName = createOrderDto.CustomerName,
-                    TotalAmount = 0,
+                    //TotalAmount = 0,
                     OrderItems = createOrderDto.OrderItems.Select(item => new OrderItem
                     {
                         ProductName = item.ProductName,
@@ -51,7 +52,7 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
                 };
 
                 // محاسبه TotalAmount
-                order.TotalAmount = order.OrderItems.Sum(i => i.TotalPrice);
+               // order.TotalAmount = order.OrderItems.Sum(i => i.TotalPrice);
 
                 var createdOrder = await _orderRepository.PostAsync(order);
                 return MapToOrderDto(createdOrder);
@@ -69,7 +70,7 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
 
                 // بروزرسانی آیتم‌ها
                 existingOrder.OrderItems.Clear();
-                foreach (var item in updateOrderDto.OrderItems)
+                foreach (var item in updateOrderDto.OrderItem)
                 {
                     existingOrder.OrderItems.Add(new OrderItem
                     {
@@ -83,14 +84,53 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
                 }
 
                 // محاسبه مجدد TotalAmount
-                existingOrder.TotalAmount = existingOrder.OrderItems.Sum(i => i.TotalPrice);
+               // existingOrder.TotalAmount = existingOrder.OrderItems.Sum(i => i.TotalPrice);
 
                 var updatedOrder = await _orderRepository.PutAsync(id, existingOrder);
                 return updatedOrder == null ? null : MapToOrderDto(updatedOrder);
             }
+        public async Task<OrderDto?> PutOrderAsync(UpdateOrderDto updateOrderDto)
+        {
+            var existingOrder = await _orderRepository.GetByIdAsync(updateOrderDto.Id);
+            if (existingOrder == null)
+                return null;
 
-            // DELETE: حذف سفارش
-            public async Task<bool> DeleteOrderAsync(int id)
+            existingOrder.CustomerName = updateOrderDto.CustomerName;
+            existingOrder.OrderDate = updateOrderDto.OrderDate;
+
+            // بروزرسانی آیتم‌ها
+            existingOrder.OrderItems.Clear();
+            foreach (var item in updateOrderDto.OrderItem)
+            {
+                existingOrder.OrderItems.Add(new OrderItem
+                {
+                    Id = item.Id,
+                    ProductName = item.ProductName,
+                    Quantity = item.Quantity,
+                    UnitPrice = item.UnitPrice,
+                    TotalPrice = item.Quantity * item.UnitPrice,
+                    OrderId = updateOrderDto.Id
+                });
+            }
+
+            // محاسبه مجدد TotalAmount
+            // existingOrder.TotalAmount = existingOrder.OrderItems.Sum(i => i.TotalPrice);
+
+            var updatedOrder = await _orderRepository.PutAsync(existingOrder);
+            return updatedOrder == null ? null : MapToOrderDto(updatedOrder);
+        }
+
+      
+
+        public async Task<bool> DeleteOrderAsync(DeleteOrderDto deleteOrderDto)
+        {
+            
+                return await _orderRepository.DeleteAsync(deleteOrderDto.Id);
+           
+            
+        }
+        // DELETE: حذف سفارش
+        public async Task<bool> DeleteOrderAsync(int id)
             {
                 return await _orderRepository.DeleteAsync(id);
             }
@@ -104,7 +144,7 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
                     GuidKey = order.GuidKey,
                     OrderDate = order.OrderDate,
                     CustomerName = order.CustomerName,
-                    TotalAmount = order.TotalAmount,
+                   // TotalAmount = order.TotalAmount,
                     OrderItems = order.OrderItems.Select(item => new OrderItemDto
                     {
                         Id = item.Id,
@@ -115,6 +155,10 @@ namespace WebApi_OrderHeader.ApplicationServices.Services
                     }).ToList()
                 };
             }
-        }
+
+       
+
+        
+    }
     
 }
